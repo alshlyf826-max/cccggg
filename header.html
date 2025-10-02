@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>فلاش — الشريط العلوي</title>
+
+  <!-- أمان: سياسة محتوى تقصر الموارد على المصدر المحلي -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; form-action 'self'; base-uri 'self'">
+
+  <style>
+    :root{
+      --bg:#0B0F14; --panel:#121821; --ink:#E6EDF3; --muted:#7B8A9A;
+      --brand:#FFB000; /* برق ذهبي */
+      --accent:#1F6FEB; /* أزرق حركة */
+      --danger:#F04438; --ok:#22C55E;
+      --ring:rgba(255,176,0,.35);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial; background:var(--panel); color:var(--ink)}
+    a{color:inherit;text-decoration:none}
+    .hdr{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter:saturate(140%) blur(8px);
+      background:linear-gradient(180deg, rgba(11,15,20,.9), rgba(18,24,33,.85));
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .wrap{max-width:1200px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+    .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px}
+    .logo i{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#FFB000,#FF7A00); color:#111; font-style:normal}
+    nav{margin-inline-start:auto;display:flex;align-items:center;gap:10px}
+    .link{padding:8px 12px;border-radius:12px;color:var(--muted)}
+    .link:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+    .dd{position:relative}
+    .dd>button{all:unset;cursor:pointer;padding:8px 12px;border-radius:12px;color:var(--muted)}
+    .dd>button:hover{background:rgba(255,255,255,.06);color:var(--ink)}
+    .ddmenu{
+      position:absolute; inset-inline-end:0; top:110%;
+      background:var(--panel); border:1px solid rgba(255,255,255,.06);
+      border-radius:14px; padding:8px; display:none; min-width:210px;
+      box-shadow:0 10px 24px rgba(0,0,0,.35);
+    }
+    .ddmenu a{display:block;padding:10px 12px;border-radius:10px;color:var(--muted)}
+    .ddmenu a:hover{background:rgba(255,255,255,.06); color:var(--ink)}
+    .dd.open .ddmenu{display:block}
+
+    .search{
+      display:flex;align-items:center;gap:8px;
+      background:#0E141B;border:1px solid rgba(255,255,255,.08);
+      border-radius:14px;padding:6px 10px; margin-inline-start:8px;
+    }
+    .search input{
+      all:unset; direction:rtl; width:220px; color:var(--ink)
+    }
+    .search input::placeholder{color:var(--muted)}
+    .btn{
+      all:unset;cursor:pointer;padding:6px 10px;border-radius:10px
+    }
+    .btn:hover{background:rgba(255,255,255,.06)}
+    .pill{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06); color:var(--ink)}
+    .mobile{display:none}
+    @media (max-width:840px){
+      nav{display:none}
+      .mobile{display:flex;margin-inline-start:auto;gap:8px}
+      .search input{width:140px}
+    }
+    .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none}
+    .sheet .card{
+      position:absolute; inset-inline-end:0; top:0; height:100%; width:min(90vw,320px);
+      background:var(--panel); padding:14px; border-inline-start:1px solid rgba(255,255,255,.06)
+    }
+    .sheet.open{display:block}
+    .kbd{
+      font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;
+      padding:2px 6px;border-radius:8px;background:#0c1220;color:#7ca3ff;border:1px solid rgba(124,163,255,.25)
+    }
+  </style>
+</head>
+<body>
+<header class="hdr" role="banner">
+  <div class="wrap">
+    <a class="logo" href="./index.html" aria-label="الانتقال إلى الرئيسية">
+      <i>⚡</i><span>فلاش</span>
+    </a>
+
+    <nav aria-label="روابط أساسية">
+      <a class="link" href="./index.html">الرئيسية</a>
+      <div class="dd">
+        <button type="button" aria-haspopup="menu" aria-expanded="false">التصنيفات ▾</button>
+        <div class="ddmenu" role="menu">
+          <a href="#" data-cat="chase" role="menuitem">مطاردات</a>
+          <a href="#" data-cat="martial" role="menuitem">فنون قتال</a>
+          <a href="#" data-cat="spy" role="menuitem">جواسيس</a>
+          <a href="#" data-cat="heist" role="menuitem">سرقات</a>
+          <a href="#" data-cat="military" role="menuitem">عسكري</a>
+        </div>
+      </div>
+      <a class="link" href="#" id="watchlist-link">قائمتي</a>
+      <a class="link" href="#" id="about-link">عن فلاش</a>
+    </nav>
+
+    <div class="search" role="search">
+      <input id="q" name="q" inputmode="search" autocomplete="off" placeholder="ابحث: اسم الفيلم أو الممثل…" aria-label="بحث"/>
+      <button class="btn" id="search-btn" aria-label="تنفيذ البحث">🔎</button>
+    </div>
+
+    <div class="mobile">
+      <button class="btn" id="theme" aria-label="تبديل الوضع">🌙</button>
+      <button class="btn" id="menu" aria-label="فتح القائمة">☰</button>
+    </div>
+  </div>
+</header>
+
+<!-- قائمة جانبية للجوال -->
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <strong>القائمة</strong>
+      <button class="btn" id="close-sheet" aria-label="إغلاق">✕</button>
+    </div>
+    <div style="display:grid;gap:6px;margin-top:10px">
+      <a class="pill" href="./index.html">الرئيسية</a>
+      <a class="pill" href="#" data-cat="chase">مطاردات</a>
+      <a class="pill" href="#" data-cat="martial">فنون قتال</a>
+      <a class="pill" href="#" data-cat="spy">جواسيس</a>
+      <a class="pill" href="#" data-cat="heist">سرقات</a>
+      <a class="pill" href="#" data-cat="military">عسكري</a>
+      <a class="pill" href="#" id="m-watchlist">قائمتي</a>
+      <a class="pill" href="#" id="m-about">عن فلاش</a>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== الأمان: تعقيم بسيط لنصوص الإدخال لمنع XSS (استعمال داخلي) ===== */
+function sanitize(str){
+  return String(str).replace(/[<>&"'`]/g, s => ({
+    '<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;','`':'&#96;'
+  }[s]));
+}
+
+/* تبديل القائمة المنسدلة للتصنيفات */
+const dd = document.querySelector('.dd');
+if (dd){
+  const btn = dd.querySelector('button');
+  btn.addEventListener('click', () => {
+    dd.classList.toggle('open');
+    btn.setAttribute('aria-expanded', dd.classList.contains('open') ? 'true':'false');
+  });
+  document.addEventListener('click', (e)=>{
+    if(!dd.contains(e.target)) dd.classList.remove('open');
+  });
+}
+
+/* البحث: يطلق حدثًا مخصصًا ليلتقطه index.html */
+const q = document.getElementById('q');
+const searchBtn = document.getElementById('search-btn');
+function emitSearch(){
+  const term = sanitize(q.value.trim());
+  window.dispatchEvent(new CustomEvent('flash:search',{detail:{term}}));
+}
+q?.addEventListener('keydown', e=>{ if(e.key==='Enter') emitSearch(); });
+searchBtn?.addEventListener('click', emitSearch);
+
+/* التنقل حسب التصنيف */
+document.querySelectorAll('[data-cat]').forEach(a=>{
+  a.addEventListener('click', (e)=>{
+    e.preventDefault();
+    window.dispatchEvent(new CustomEvent('flash:filter',{detail:{category:a.dataset.cat}}));
+    // إغلاق الشيت بالجوال
+    sheet.classList.remove('open'); sheet.setAttribute('aria-hidden','true');
+  });
+});
+
+/* الوضع الداكن/الفاتح */
+const themeBtn = document.getElementById('theme');
+function applyTheme(mode){
+  if(mode==='light'){
+    document.documentElement.style.setProperty('--panel','#ffffff');
+    document.documentElement.style.setProperty('--bg','#f7f7f8');
+    document.documentElement.style.setProperty('--ink','#0B0F14');
+    document.documentElement.style.setProperty('--muted','#516072');
+  }else{
+    // عودة للوضع الأصلي (الداكن)
+    document.documentElement.style.removeProperty('--panel');
+    document.documentElement.style.removeProperty('--bg');
+    document.documentElement.style.removeProperty('--ink');
+    document.documentElement.style.removeProperty('--muted');
+  }
+}
+themeBtn?.addEventListener('click', ()=>{
+  const cur = localStorage.getItem('flash:theme')||'dark';
+  const nxt = cur==='dark'?'light':'dark';
+  localStorage.setItem('flash:theme',nxt); applyTheme(nxt);
+});
+applyTheme(localStorage.getItem('flash:theme')||'dark');
+
+/* قائمة الجوال */
+const menuBtn = document.getElementById('menu');
+const sheet = document.getElementById('sheet');
+const closeSheet = document.getElementById('close-sheet');
+menuBtn?.addEventListener('click', ()=>{ sheet.classList.add('open'); sheet.setAttribute('aria-hidden','false'); });
+closeSheet?.addEventListener('click', ()=>{ sheet.classList.remove('open'); sheet.setAttribute('aria-hidden','true'); });
+
+/* روابط معلومات وقائمتي */
+document.getElementById('watchlist-link')?.addEventListener('click', e=>{
+  e.preventDefault();
+  window.dispatchEvent(new CustomEvent('flash:openWatchlist'));
+});
+document.getElementById('about-link')?.addEventListener('click', e=>{
+  e.preventDefault();
+  window.dispatchEvent(new CustomEvent('flash:about'));
+});
+document.getElementById('m-watchlist')?.addEventListener('click', e=>{
+  e.preventDefault(); window.dispatchEvent(new CustomEvent('flash:openWatchlist'));
+});
+document.getElementById('m-about')?.addEventListener('click', e=>{
+  e.preventDefault(); window.dispatchEvent(new CustomEvent('flash:about'));
+});
+
+/* اختبارات وحدة بسيطة (تظهر في الـ console) */
+(function unitTests(){
+  const cases = ['<script>','hello','O\'Reilly','1 & 2'];
+  const out = cases.map(sanitize);
+  console.assert(out[0].includes('&lt;script&gt;'), 'sanitize: يجب تحويل <script>');
+  console.assert(out[3].includes('&amp;'), 'sanitize: & تتحول');
+})();
+</script>
+</body>
+</html>
